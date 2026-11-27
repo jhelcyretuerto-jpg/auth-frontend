@@ -1,3 +1,5 @@
+https://docs.google.com/document/d/1cWxkVgyLAqsNmotpg9Zcuda_evCxS7RL_4MGkz3teJE/edit?usp=sharing
+
 # AuthFrontend
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.

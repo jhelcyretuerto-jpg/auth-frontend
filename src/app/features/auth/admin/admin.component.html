@@ -1,0 +1,859 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">A</div>
+      <div>
+        <h2>AdminPanel</h2>
+        <small>Management System</small>
+      </div>
+    </div>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <nav>
+      <button [class.active]="activeTab === 'overview'"
+        (click)="setTab('overview')">
+        <span>▦</span> Overview
+      </button>
+
+      <button [class.active]="activeTab === 'tasks'"
+        (click)="setTab('tasks')">
+        <span>✓</span> Task Management
+      </button>
+
+      <button [class.active]="activeTab === 'users'"
+        (click)="setTab('users')">
+        <span>♙</span> User Management
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="profile">
+        <div class="avatar">
+          {{ authService.currentUser()?.name?.charAt(0) || 'A' }}
+        </div>
+        <div class="profile-info">
+          <strong>{{ authService.currentUser()?.name }}</strong>
+          <small>Administrator</small>
+        </div>
+      </div>
+
+      <button class="logout" (click)="logout()">↪ Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb">Pages / Admin</p>
+        <h1>
+          {{ activeTab === 'overview' ? 'Overview' :
+             activeTab === 'tasks' ? 'Task Management' :
+             'User Management' }}
+        </h1>
+      </div>
+
+      <div class="top-actions">
+        <div class="admin-label">
+          <span class="online-dot"></span> ADMIN
+        </div>
+        <div class="top-avatar">
+          {{ authService.currentUser()?.name?.charAt(0) || 'A' }}
+        </div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section *ngIf="activeTab === 'overview'">
+      <div class="welcome">
+        <div>
+          <p class="welcome-tag">ADMINISTRATOR DASHBOARD</p>
+          <h2>Welcome back, {{ authService.currentUser()?.name }}!</h2>
+          <p>Here's what's happening in your management system.</p>
+        </div>
+        <div class="welcome-icon">✦</div>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <h2>Dashboard Overview</h2>
+          <p>Monitor your system at a glance.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Total Users</span>
+            <div class="stat-icon purple">♙</div>
+          </div>
+          <h3>{{ users.length || '—' }}</h3>
+          <p>Registered accounts</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Total Tasks</span>
+            <div class="stat-icon blue">▤</div>
+          </div>
+          <h3>{{ totalTasks }}</h3>
+          <p>Tasks in the system</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Pending Tasks</span>
+            <div class="stat-icon green">✓</div>
+          </div>
+          <h3>{{ pendingTasks }}</h3>
+          <p>Tasks waiting to be completed</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Disabled Tasks</span>
+            <div class="stat-icon orange">⊘</div>
+          </div>
+          <h3>{{ disabledTasks }}</h3>
+          <p>Disabled tasks</p>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Quick Actions</h2>
+              <p>Manage your system easily.</p>
+            </div>
+          </div>
+
+          <button class="action-item" (click)="setTab('tasks')">
+            <span class="action-icon purple">✓</span>
+            <span>
+              <strong>Manage Tasks</strong>
+              <small>View and organize tasks</small>
+            </span>
+            <span class="arrow">›</span>
+          </button>
+
+          <button class="action-item" (click)="setTab('users')">
+            <span class="action-icon blue">♙</span>
+            <span>
+              <strong>Manage Users</strong>
+              <small>View and manage user accounts</small>
+            </span>
+            <span class="arrow">›</span>
+          </button>
+        </article>
+
+        <article class="panel account-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Admin Profile</h2>
+              <p>Your account information.</p>
+            </div>
+            <span class="verified">Verified</span>
+          </div>
+
+          <div class="account-avatar">
+            {{ authService.currentUser()?.name?.charAt(0) || 'A' }}
+          </div>
+
+          <h3>{{ authService.currentUser()?.name }}</h3>
+          <p class="account-email">
+            {{ authService.currentUser()?.email }}
+          </p>
+
+          <div class="account-details">
+            <div>
+              <span>Account Role</span>
+              <strong>Administrator</strong>
+            </div>
+            <div>
+              <span>Account Status</span>
+              <strong class="active-status">● Active</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TASK MANAGEMENT -->
+    <section *ngIf="activeTab === 'tasks'">
+
+      <div class="section-heading">
+        <div>
+          <h2>All Tasks</h2>
+          <p>
+            {{ totalTasks }} total ·
+            {{ pendingTasks }} Pending ·
+            {{ completedTasks }} Done ·
+            {{ disabledTasks }} Disabled
+          </p>
+        </div>
+
+        <div class="heading-actions">
+          <button class="add-user-btn"
+            type="button"
+            (click)="toggleCreateTaskForm()">
+            {{ showCreateTask ? 'Cancel' : '+ New Task' }}
+          </button>
+
+          <button class="refresh-btn"
+            type="button"
+            (click)="loadTasks()"
+            [disabled]="tasksLoading">
+            {{ tasksLoading ? 'Loading...' : '↻ Refresh' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- TASK STATUS FILTERS -->
+      <div class="task-status-filters">
+        <button
+          type="button"
+          [class.active]="taskStatusFilter === 'all'"
+          (click)="taskStatusFilter = 'all'">
+          All
+        </button>
+
+        <button
+          type="button"
+          [class.active]="taskStatusFilter === 'pending'"
+          (click)="taskStatusFilter = 'pending'">
+          Pending
+        </button>
+
+        <button
+          type="button"
+          [class.active]="taskStatusFilter === 'done'"
+          (click)="taskStatusFilter = 'done'">
+          Done
+        </button>
+      </div>
+
+      <!-- CREATE TASK FORM -->
+      <div class="panel add-user-panel" *ngIf="showCreateTask">
+        <h2>Create New Task</h2>
+        <p>Create a task and assign it to an active user.</p>
+
+        <form (submit)="createTask($event)">
+          <div class="add-user-grid">
+
+            <div>
+              <label>Task Title</label>
+              <input
+                type="text"
+                placeholder="Enter task title"
+                [value]="newTask.title"
+                (input)="newTask.title = $any($event.target).value"
+                required
+                minlength="2"
+                maxlength="150"
+              />
+            </div>
+
+            <div>
+              <label>Assign To</label>
+              <select
+                [(ngModel)]="newTask.userId"
+                name="userId"
+                required>
+                <option value="">Select a user</option>
+                <option *ngFor="let user of assignableUsers"
+                  [value]="user.id">
+                  {{ user.name }} ({{ user.role | titlecase }})
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label>Priority</label>
+              <select
+                [value]="newTask.priority"
+                (change)="newTask.priority = $any($event.target).value">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Due Date</label>
+              <input
+                type="date"
+                [value]="newTask.dueDate"
+                (input)="newTask.dueDate = $any($event.target).value"
+              />
+            </div>
+
+            <div>
+              <label>Description</label>
+              <textarea
+                placeholder="Enter task description"
+                [value]="newTask.description"
+                (input)="newTask.description = $any($event.target).value"
+                rows="3">
+              </textarea>
+            </div>
+
+          </div>
+
+          <p class="error-message" *ngIf="createTaskError">
+            {{ createTaskError }}
+          </p>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="toggleCreateTaskForm()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="add-user-btn"
+              [disabled]="creatingTask">
+              {{ creatingTask ? 'Creating...' : 'Create Task' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- EDIT TASK FORM -->
+      <div class="panel add-user-panel" *ngIf="showEditTask">
+        <h2>Edit Task</h2>
+        <p>Update the selected task information.</p>
+
+        <form (submit)="saveTask($event)">
+          <div class="add-user-grid">
+
+            <div>
+              <label>Task Title</label>
+              <input
+                type="text"
+                placeholder="Enter task title"
+                [(ngModel)]="editTask.title"
+                name="editTitle"
+                required
+                minlength="2"
+                maxlength="150"
+              />
+            </div>
+
+            <div>
+              <label>Assign To</label>
+              <select
+                [(ngModel)]="editTask.userId"
+                name="editUserId"
+                required>
+                <option value="">Select a user</option>
+                <option *ngFor="let user of assignableUsers"
+                  [value]="user.id">
+                  {{ user.name }} ({{ user.email }})
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label>Priority</label>
+              <select
+                [(ngModel)]="editTask.priority"
+                name="editPriority">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Due Date</label>
+              <input
+                type="date"
+                [(ngModel)]="editTask.dueDate"
+                name="editDueDate"
+              />
+            </div>
+
+            <div>
+              <label>Description</label>
+              <textarea
+                placeholder="Enter task description"
+                [(ngModel)]="editTask.description"
+                name="editDescription"
+                rows="3">
+              </textarea>
+            </div>
+
+          </div>
+
+          <p class="error-message" *ngIf="editTaskError">
+            {{ editTaskError }}
+          </p>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="closeEditTask()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="add-user-btn"
+              [disabled]="editingTask">
+              {{ editingTask ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TASK STATISTICS -->
+      <div class="stats-grid task-stats">
+        <article class="stat-card">
+          <span>Total Tasks</span>
+          <h3>{{ totalTasks }}</h3>
+          <p>All created tasks</p>
+        </article>
+
+        <article class="stat-card">
+          <span>Pending</span>
+          <h3>{{ pendingTasks }}</h3>
+          <p>Tasks waiting to be completed</p>
+        </article>
+
+        <article class="stat-card">
+          <span>Done</span>
+          <h3>{{ completedTasks }}</h3>
+          <p>Completed tasks</p>
+        </article>
+
+        <article class="stat-card">
+          <span>Disabled</span>
+          <h3>{{ disabledTasks }}</h3>
+          <p>Disabled tasks</p>
+        </article>
+      </div>
+
+      <!-- TASK FILTERS -->
+      <article class="panel users-panel">
+
+        <div class="users-heading">
+          <div>
+            <h2>All Tasks</h2>
+            <p>View and manage all assigned tasks.</p>
+          </div>
+
+          <span class="user-count">
+            {{ filteredTasks.length }} Tasks
+          </span>
+        </div>
+
+        <div class="task-controls">
+
+          <select [(ngModel)]="taskPriorityFilter">
+            <option value="all">All Priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+
+          <select [(ngModel)]="taskUserFilter">
+            <option value="all">All Users</option>
+            <option *ngFor="let user of taskUsers"
+              [value]="user.id">
+              {{ user.name }}
+            </option>
+          </select>
+
+          <select [(ngModel)]="taskStateFilter">
+            <option value="all">All States</option>
+            <option value="active">Active Only</option>
+            <option value="disabled">Disabled Only</option>
+          </select>
+
+        </div>
+
+        <p class="error-message" *ngIf="tasksError">
+          {{ tasksError }}
+        </p>
+
+        <div class="loading-state" *ngIf="tasksLoading">
+          Loading tasks from database...
+        </div>
+
+        <div class="empty-state"
+          *ngIf="!tasksLoading && !tasksError && filteredTasks.length === 0">
+          <div class="empty-icon">✓</div>
+          <h3>No tasks found</h3>
+          <p>No tasks found. Create a new task to get started.</p>
+        </div>
+
+        <!-- TASK TABLE -->
+        <div class="table-wrapper"
+          *ngIf="!tasksLoading && filteredTasks.length > 0">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>TASK</th>
+                <th>ASSIGNEE</th>
+                <th>PRIORITY</th>
+                <th>STATUS</th>
+                <th>DUE</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let task of filteredTasks; let i = index">
+
+                <td>
+                  <strong>#{{ i + 1 }}</strong>
+                </td>
+
+                <td>
+                  <div class="user-info">
+                    <strong>{{ task.title }}</strong>
+                    <small>
+                      {{ task.description || 'No description' }}
+                    </small>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="user-info">
+                    <strong>
+                      {{ task.user?.name || 'User #' + task.userId }}
+                    </strong>
+                    <small>
+                      {{ task.user?.email || 'No email available' }}
+                    </small>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="role-badge"
+                    [class.admin-role]="task.priority === 'high'">
+                    {{ task.priority | titlecase }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="status-badge"
+                    [class.disabled-status]="task.status === 'done'">
+                    {{ task.status === 'done' ? 'Done' : 'Pending' }}
+                  </span>
+                </td>
+
+                <td class="date-cell">
+                  {{ task.dueDate ? (task.dueDate | date:'yyyy-MM-dd') : 'No due date' }}
+                </td>
+
+                <td>
+                  <div class="user-actions task-actions">
+
+                    <button
+                      *ngIf="task.status === 'pending'"
+                      type="button"
+                      class="status-action done-action"
+                      [disabled]="task.isDisabled"
+                      (click)="markTaskDone(task)">
+                      Mark Done
+                    </button>
+
+                    <button
+                      *ngIf="task.status === 'done'"
+                      type="button"
+                      class="status-action reopen-action"
+                      [disabled]="task.isDisabled"
+                      (click)="reopenTask(task)">
+                      Reopen
+                    </button>
+
+                    <button
+                      type="button"
+                      class="status-action edit-action"
+                      (click)="openEditTask(task)">
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      class="status-action"
+                      [class.enable-action]="task.isDisabled"
+                      [class.disable-action]="!task.isDisabled"
+                      (click)="toggleTaskDisabled(task)">
+                      {{ task.isDisabled ? 'Enable' : 'Disable' }}
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- USER MANAGEMENT -->
+    <section *ngIf="activeTab === 'users'">
+
+      <div class="section-heading">
+        <div>
+          <h2>User Management</h2>
+          <p>Manage registered users and their access.</p>
+        </div>
+
+        <div class="heading-actions">
+          <button class="add-user-btn"
+            (click)="toggleAddUserForm()">
+            {{ showAddUser ? 'Cancel' : '+ Add User' }}
+          </button>
+
+          <button class="refresh-btn"
+            (click)="loadUsers()"
+            [disabled]="usersLoading">
+            {{ usersLoading ? 'Loading...' : '↻ Refresh Users' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- ADD USER FORM -->
+      <div class="panel add-user-panel" *ngIf="showAddUser">
+        <h2>Add New User</h2>
+        <p>Create a new account for your system.</p>
+
+        <form (submit)="createUser($event)">
+          <div class="add-user-grid">
+            <div>
+              <label>Full Name</label>
+              <input
+                type="text"
+                placeholder="Enter full name"
+                [value]="newUser.name"
+                (input)="newUser.name = $any($event.target).value"
+                required
+                minlength="2"
+              />
+            </div>
+
+            <div>
+              <label>Email Address</label>
+              <input
+                type="email"
+                placeholder="Enter email address"
+                [value]="newUser.email"
+                (input)="newUser.email = $any($event.target).value"
+                required
+              />
+            </div>
+
+            <div>
+              <label>Password</label>
+              <input
+                type="password"
+                placeholder="At least 8 characters, with a letter and number"
+                [value]="newUser.password"
+                (input)="newUser.password = $any($event.target).value"
+                required
+                minlength="8"
+              />
+            </div>
+
+            <div>
+              <label>Age</label>
+              <input
+                type="number"
+                placeholder="Enter age"
+                [value]="newUser.age"
+                (input)="newUser.age = $any($event.target).value"
+                min="13"
+                max="120"
+              />
+            </div>
+          </div>
+
+          <p class="error-message" *ngIf="createUserError">
+            {{ createUserError }}
+          </p>
+
+          <div class="form-actions">
+            <button type="button" class="cancel-btn"
+              (click)="toggleAddUserForm()">
+              Cancel
+            </button>
+
+            <button type="submit" class="add-user-btn"
+              [disabled]="creatingUser">
+              {{ creatingUser ? 'Creating...' : 'Create User' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- USER STATISTICS -->
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Total Users</span>
+            <div class="stat-icon purple">♙</div>
+          </div>
+          <h3>{{ users.length }}</h3>
+          <p>Registered accounts</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Active Users</span>
+            <div class="stat-icon green">✓</div>
+          </div>
+          <h3>{{ users.length }}</h3>
+        </article>
+      </div>
+
+      <!-- REGISTERED USERS -->
+      <article class="panel users-panel">
+        <div class="users-heading">
+          <div>
+            <h2>Registered Users</h2>
+            <p>View and manage all registered accounts.</p>
+          </div>
+          <span class="user-count">{{ users.length }} Users</span>
+        </div>
+
+        <div class="user-controls">
+          <input
+            type="text"
+            placeholder="Search name or email..."
+            [value]="searchTerm"
+            (input)="updateSearch($event)"
+          />
+
+          <!-- ROLE FILTER -->
+          <select [(ngModel)]="userRoleFilter">
+            <option value="all">All Roles</option>
+            <option value="admin">Admin</option>
+            <option value="user">User</option>
+          </select>
+
+          <!-- STATUS FILTER -->
+          <select [(ngModel)]="userStateFilter">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="disabled">Disabled</option>
+          </select>
+        </div>
+
+        <p class="error-message" *ngIf="usersError">
+          {{ usersError }}
+        </p>
+
+        <div class="loading-state" *ngIf="usersLoading">
+          Loading users from database...
+        </div>
+
+        <div class="empty-state"
+          *ngIf="!usersLoading && !usersError && filteredUsers.length === 0">
+          <div class="empty-icon">♙</div>
+          <h3>No users found</h3>
+          <p>There are no users matching your search or filter.</p>
+        </div>
+
+        <div class="table-wrapper"
+          *ngIf="!usersLoading && filteredUsers.length > 0">
+
+          <table>
+            <thead>
+              <tr>
+                <th>USER</th>
+                <th>ROLE</th>
+                <th>STATUS</th>
+                <th>JOINED</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let user of filteredUsers">
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar">
+                      {{ user.name.charAt(0).toUpperCase() }}
+                    </div>
+                    <div class="user-info">
+                      <strong>{{ user.name }}</strong>
+                      <small>{{ user.email }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="role-badge"
+                    [class.admin-role]="user.role === 'admin'">
+                    {{ user.role === 'admin' ? 'Admin' : 'User' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="status-badge"
+                    [class.disabled-status]="!user.isActive">
+                    {{ user.isActive ? '● Active' : '● Disabled' }}
+                  </span>
+                </td>
+
+                <td class="date-cell">
+                  {{ user.createdAt | date:'mediumDate' }}
+                </td>
+
+                <td>
+                  <div class="user-actions">
+
+                    <select
+                      [value]="user.role"
+                      [disabled]="isCurrentUser(user)"
+                      (change)="changeRole(user, $event)"
+                      aria-label="Change user role">
+                      <option value="user">User</option>
+                      <option value="admin">Admin</option>
+                    </select>
+
+                    <!-- ADMIN ACCOUNT PROTECTION -->
+                    <span
+                      *ngIf="user.role === 'admin'"
+                      class="protected-label">
+                       Protected
+                    </span>
+
+                    <!-- REGULAR USER ACTION -->
+                    <button
+                      *ngIf="user.role !== 'admin'"
+                      type="button"
+                      class="status-action"
+                      [class.disable-action]="user.isActive"
+                      [class.enable-action]="!user.isActive"
+                      [disabled]="isCurrentUser(user)"
+                      (click)="toggleUserStatus(user)">
+                      {{ user.isActive ? 'Disable' : 'Enable' }}
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <span>AdminPanel</span>
+      <span>Administrator Dashboard</span>
+    </footer>
+  </main>
+</div>

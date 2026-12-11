@@ -1,0 +1,131 @@
+<header class="app-header">
+    <a class="app-brand" routerLink="/dashboard">Task Management</a>
+    <nav class="app-nav" aria-label="Main navigation">
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
+        <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+        @if (currentUser()?.role === 'admin') {
+            <a routerLink="/admin" routerLinkActive="active">Admin</a>
+        }
+    </nav>
+    <div class="app-user">
+        <span>{{ currentUser()?.name }} <span class="user-separator">·</span>
+            {{ currentUser()?.role === 'admin' ? 'Admin' : 'User' }}</span>
+        <button class="btn btn-secondary" type="button" (click)="logout()">Logout</button>
+    </div>
+</header>
+
+<main class="page">
+    <section class="card">
+        <div class="head">
+            <div>
+                <h1>My Tasks</h1>
+                <p class="meta">{{ counts().total }} total · {{ counts().pending }} Pending ·
+                    {{ counts().inProgress }} In progress · {{ counts().completed }} Completed</p>
+            </div>
+            <div class="actions">
+                <button class="btn primary" (click)="openNew()">New Task</button>
+                <button class="btn" (click)="load()">Refresh</button>
+            </div>
+        </div>
+
+        @if (error()) { <p class="error">{{ error() }}</p> }
+
+        @if (showForm()) {
+        <div class="form">
+            <h2>{{ editingId() === null ? 'Create New Task' : 'Edit Task' }}</h2>
+            <div class="grid">
+                <label>Title
+                    <input [(ngModel)]="form.title" placeholder="Complete Module 11 lab" />
+                </label>
+                <label>Priority
+                    <select [(ngModel)]="form.priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </label>
+                <label>Due Date (optional)
+                    <input type="date" [(ngModel)]="form.dueDate" />
+                </label>
+            </div>
+            @if (editingId() !== null) {
+            <label class="narrow">Status
+                <select [(ngModel)]="form.status">
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </label>
+            }
+            <label>Description (optional)
+                <textarea rows="3" [(ngModel)]="form.description" placeholder="Add task details..."></textarea>
+            </label>
+            <div class="row">
+                <button class="btn primary" (click)="save()">{{ editingId() === null ? 'Create Task' : 'Save Changes'
+                    }}</button>
+                <button class="btn" (click)="cancel()">Cancel</button>
+            </div>
+        </div>
+        }
+
+        <div class="toolbar">
+            <input class="search" placeholder="Search tasks..." [ngModel]="search()"
+                (ngModelChange)="search.set($event)" />
+            <div class="filters">
+                <div class="tabs">
+                    @for (s of statusOptions; track s.value) {
+                    <button [class.on]="statusFilter() === s.value" (click)="statusFilter.set(s.value)">{{ s.label }}</button>
+                    }
+                </div>
+                <select [ngModel]="priorityFilter()" (ngModelChange)="priorityFilter.set($event)">
+                    <option value="all">All Priorities</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+        </div>
+
+        @if (loading()) {
+        <p class="empty">Loading tasks…</p>
+        } @else if (!filtered().length) {
+        <p class="empty">{{ tasks().length ? 'No tasks match these filters.' : 'No tasks found. Create a new task to get
+            started.' }}</p>
+        } @else {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Task</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Due</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (t of filtered(); track t.id) {
+                    <tr>
+                        <td>#{{ t.id }}</td>
+                        <td>{{ t.title }}</td>
+                        <td [class]="'p-' + t.priority.toLowerCase()">{{ t.priority }}</td>
+                        <td>{{ statusLabel(t.status) }}</td>
+                        <td>{{ t.dueDate ? t.dueDate.slice(0, 10) : '—' }}</td>
+                        <td class="row">
+                            @if (t.status === 'completed') {
+                            <button class="btn sm" (click)="setStatus(t, 'pending')">Reopen</button>
+                            } @else {
+                            <button class="btn primary sm" (click)="setStatus(t, 'completed')">Mark as Done</button>
+                            }
+                            <button class="btn sm" (click)="edit(t)">Edit</button>
+                            <button class="btn sm" (click)="remove(t)">Delete</button>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </section>
+</main>

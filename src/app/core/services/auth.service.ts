@@ -10,6 +10,8 @@ export interface User {
    id: number;
    name: string;
    email: string;
+   gender?: string;
+   role: 'admin' | 'user';
    isActive: boolean;
    createdAt: string;
 }
@@ -25,6 +27,7 @@ export interface RegisterRequest {
    name: string;
    email: string;
    password: string;
+   gender?: string;
    age?: number;
 }
 
@@ -116,9 +119,20 @@ export class AuthService {
            tap({
                error: (error) => {
                    this.loadingSignal.set(false);
-                   this.errorSignal.set(
-                       error.error?.error?.message || 'Registration failed'
-                   );
+                   const serverMessage =
+                       error.error?.error?.message ||
+                       error.error?.message ||
+                       (typeof error.error === 'string' ? error.error : null);
+
+                   if (error.status === 0) {
+                       this.errorSignal.set(
+                           'Cannot reach the server. Make sure the backend is running on http://localhost:3000.'
+                       );
+                   } else if (error.status === 409) {
+                       this.errorSignal.set(serverMessage || 'Email already registered');
+                   } else {
+                       this.errorSignal.set(serverMessage || 'Registration failed');
+                   }
                }
            }),
            map(response => {

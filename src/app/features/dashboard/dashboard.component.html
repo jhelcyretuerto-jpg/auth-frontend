@@ -1,36 +1,48 @@
 <div class="dashboard">
-   <header class="dashboard-header">
-       <h1>Dashboard</h1>
-      
-       @if (currentUser(); as user) {
-           <div class="user-info">
-               <span>Welcome, {{ user.name }}!</span>
-               <button (click)="logout()" class="btn btn-secondary">
-                   Logout
-               </button>
-           </div>
-       }
-   </header>
+    <header class="app-header">
+        <a class="app-brand" routerLink="/dashboard">Dashboard</a>
+        <nav class="app-nav" aria-label="Main navigation">
+            <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
+            <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+            @if (currentUser()?.role === 'admin') {
+                <a routerLink="/admin" routerLinkActive="active">Admin</a>
+            }
+        </nav>
+        @if (currentUser(); as user) {
+            <div class="app-user">
+                <span>{{ user.name }} <span class="user-separator">·</span> {{ user.role === 'admin' ? 'Admin' : 'User' }}</span>
+                <button (click)="logout()" class="btn btn-secondary">Logout</button>
+            </div>
+        }
+    </header>
 
+    <main class="dashboard-content">
+        <section class="welcome-card">
+            <div class="welcome-copy">
+                <p class="eyebrow">OVERVIEW</p>
+                <h1>Welcome to your dashboard</h1>
+                @if (currentUser(); as user) {
+                    <p class="welcome-email">You are logged in as <strong>{{ user.email }}</strong></p>
+                    <p class="account-created">Account created {{ user.createdAt | date:'medium' }}</p>
+                }
+            </div>
+            <a routerLink="/tasks" class="btn btn-primary">Open tasks <span aria-hidden="true">→</span></a>
+        </section>
 
-   <main class="dashboard-content">
-       <div class="welcome-card">
-           <h2>Welcome to Your Dashboard</h2>
-           @if (currentUser(); as user) {
-               <p>You are logged in as <strong>{{ user.email }}</strong></p>
-               <p>Account created: {{ user.createdAt | date:'medium' }}</p>
-           }
-       </div>
-
-
-       <div class="info-card">
-           <h3>Your Authentication Status</h3>
-           <ul>
-               <li>✓ JWT Token stored securely</li>
-               <li>✓ Email verified</li>
-               <li>✓ Protected routes working</li>
-               <li>✓ Automatic token attachment</li>
-           </ul>
-       </div>
-   </main>
+        <section class="info-card" aria-labelledby="auth-status-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ACCOUNT</p>
+                    <h2 id="auth-status-heading">Your authentication status</h2>
+                </div>
+                <span class="status-badge"><span aria-hidden="true">✓</span> Secure</span>
+            </div>
+            <ul class="status-list">
+                <li><span class="status-check" aria-hidden="true">✓</span> JWT token stored securely</li>
+                <li><span class="status-check" aria-hidden="true">✓</span> Email verified</li>
+                <li><span class="status-check" aria-hidden="true">✓</span> Protected routes working</li>
+                <li><span class="status-check" aria-hidden="true">✓</span> Automatic token attachment</li>
+            </ul>
+        </section>
+    </main>
 </div>

@@ -180,6 +180,12 @@ export class AuthService {
 
    getCurrentUser(): Observable<User> {
        return this.http.get<ApiResponse<User>>(`${this.apiUrl}/auth/me`).pipe(
+           tap(response => {
+               if (response.data) {
+                   this.currentUserSignal.set(response.data);
+                   localStorage.setItem('current_user', JSON.stringify(response.data));
+               }
+           }),
            map(response => response.data!)
        );
    }

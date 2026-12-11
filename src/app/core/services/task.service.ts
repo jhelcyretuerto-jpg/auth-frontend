@@ -65,6 +65,10 @@ export class TaskService {
     return this.http.put<ApiResponse<Task>>(`${this.adminTasksUrl}/${taskId}`, task);
   }
 
+  removeTask(taskId: number): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.adminTasksUrl}/${taskId}`);
+  }
+
   toggleDisabled(taskId: number, isDisabled: boolean): Observable<ApiResponse<Task>> {
     return this.updateTask(taskId, { isDisabled });
   }

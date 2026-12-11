@@ -1,5 +1,6 @@
 <div class="auth-container">
     <div class="auth-card">
+
         <h1>Create Account</h1>
         <p class="subtitle">Join us today</p>
 
@@ -43,6 +44,36 @@
 
 
             <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" formControlName="gender" [class.error]="f.gender.touched && f.gender.invalid">
+                    <option value="" disabled selected>Select your gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+
+                </select>
+                @if (f.gender.touched && f.gender.invalid) {
+                <small class="error-message">Gender is required</small>
+                }
+            </div>
+
+            <div class="form-group">
+                <label for="age">Age (optional)</label>
+                <input
+                    type="number"
+                    id="age"
+                    formControlName="age"
+                    placeholder="13 or older"
+                    min="13"
+                    max="120"
+                    step="1"
+                    [class.error]="f.age.touched && f.age.invalid">
+                @if (f.age.touched && f.age.invalid) {
+                <small class="error-message">Age must be between 13 and 120</small>
+                }
+            </div>
+
+            <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" formControlName="password" placeholder="••••••••"
                     [class.error]="f.password.touched && f.password.invalid">
@@ -53,12 +84,13 @@
                 }
             </div>
 
-        
+
             <div class="form-group">
                 <label for="confirmPassword">Confirm Password</label>
                 <input type="password" id="confirmPassword" formControlName="confirmPassword" placeholder="••••••••"
                     [class.error]="f.confirmPassword.touched && (f.confirmPassword.invalid || registerForm.hasError('passwordsMismatch'))">
-                @if (f.confirmPassword.touched && (f.confirmPassword.invalid || registerForm.hasError('passwordsMismatch'))) {
+                @if (f.confirmPassword.touched && (f.confirmPassword.invalid ||
+                registerForm.hasError('passwordsMismatch'))) {
                 <small class="error-message">
                     Passwords do not match
                 </small>

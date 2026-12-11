@@ -86,6 +86,7 @@ export class AdminDashboardComponent implements OnInit {
     name: '',
     email: '',
     password: '',
+    gender: '',
     age: ''
   };
 
@@ -164,6 +165,7 @@ export class AdminDashboardComponent implements OnInit {
     const title = this.newTask.title.trim();
     const description = this.newTask.description.trim();
     const userId = Number(this.newTask.userId);
+   
 
     if (title.length < 2) {
       this.createTaskError =
@@ -442,6 +444,7 @@ export class AdminDashboardComponent implements OnInit {
         name: '',
         email: '',
         password: '',
+        gender: '',
         age: ''
       };
     }
@@ -454,6 +457,7 @@ export class AdminDashboardComponent implements OnInit {
     const name = this.newUser.name.trim();
     const email = this.newUser.email.trim();
     const password = this.newUser.password;
+    const gender = this.newUser.gender;
     const ageValue = this.newUser.age.trim();
     const age = ageValue ? Number(ageValue) : undefined;
 
@@ -465,6 +469,11 @@ export class AdminDashboardComponent implements OnInit {
 
     if (!email) {
       this.createUserError = 'Email address is required.';
+      return;
+    }
+
+    if (!gender) {
+      this.createUserError = 'Please select a gender.';
       return;
     }
 
@@ -493,6 +502,7 @@ export class AdminDashboardComponent implements OnInit {
       name,
       email,
       password,
+      gender,
       ...(age !== undefined ? { age } : {})
     }).subscribe({
       next: (response) => {
@@ -502,6 +512,7 @@ export class AdminDashboardComponent implements OnInit {
           name: '',
           email: '',
           password: '',
+          gender: '',
           age: ''
         };
 

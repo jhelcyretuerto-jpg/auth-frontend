@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { map } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { Task, TaskInput, TaskPriority, TaskService, TaskStatus } from '../../../core/services/task.service';
 
@@ -53,7 +54,12 @@ export class TasksComponent implements OnInit {
     );
   });
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    this.auth.getCurrentUser().subscribe({
+      next: () => this.load(),
+      error: () => this.load()
+    });
+  }
 
   logout() { this.auth.logout(); }
 
@@ -69,6 +75,21 @@ export class TasksComponent implements OnInit {
     }
     this.loading.set(true);
     this.error.set('');
+
+    if (this.auth.currentUser()?.role === 'admin') {
+      this.api.getTasks().subscribe({
+        next: response => {
+          const tasks = (response.data ?? []).filter(task =>
+            task.userId === userId || task.user?.id === userId
+          );
+          this.tasks.set(tasks);
+          this.loading.set(false);
+        },
+        error: e => { this.error.set(this.explain('load tasks', e)); this.loading.set(false); }
+      });
+      return;
+    }
+
     this.api.getAll(userId).subscribe({
       next: t => { this.tasks.set(t); this.loading.set(false); },
       error: e => { this.error.set(this.explain('load tasks', e)); this.loading.set(false); }
@@ -100,9 +121,17 @@ export class TasksComponent implements OnInit {
       description: this.form.description || null, dueDate: this.form.dueDate || null
     };
     const id = this.editingId();
+    const isAdmin = this.auth.currentUser()?.role === 'admin';
+    const bodyForApi: TaskInput = isAdmin && body.status === 'completed'
+      ? { ...body, status: 'done' }
+      : body;
     const req = id === null
-      ? this.api.create(userId, body)
-      : this.api.update(userId, id, body);
+      ? (isAdmin
+        ? this.api.createTask({ ...bodyForApi, userId }).pipe(map(taskResponse => taskResponse.data!))
+        : this.api.create(userId, body))
+      : (isAdmin
+        ? this.api.updateTask(id, bodyForApi).pipe(map(taskResponse => taskResponse.data!))
+        : this.api.update(userId, id, body));
     req.subscribe({
       next: () => { this.cancel(); this.load(); },
       error: e => this.error.set(this.explain(id === null ? 'create task' : 'save changes', e))
@@ -115,7 +144,11 @@ export class TasksComponent implements OnInit {
       this.error.set('Unable to update task: no authenticated user was found.');
       return;
     }
-    this.api.update(userId, t.id, { ...t, status }).subscribe({
+    const req = this.auth.currentUser()?.role === 'admin'
+      ? this.api.updateTask(t.id, { status: status === 'completed' ? 'done' : status }).pipe(map(response => response.data!))
+      : this.api.update(userId, t.id, { ...t, status });
+
+    req.subscribe({
       next: () => this.load(),
       error: e => this.error.set(this.explain(status === 'completed' ? 'mark task done' : 'reopen task', e))
     });
@@ -128,7 +161,11 @@ export class TasksComponent implements OnInit {
       return;
     }
     if (!confirm(`Delete "${t.title}"?`)) return;
-    this.api.remove(userId, t.id).subscribe({
+    const req = this.auth.currentUser()?.role === 'admin'
+      ? this.api.removeTask(t.id).pipe(map(() => undefined))
+      : this.api.remove(userId, t.id);
+
+    req.subscribe({
       next: () => {
         this.tasks.update(tasks => tasks.filter(task => task.id !== t.id));
         this.error.set('');
@@ -152,6 +189,7 @@ export class TasksComponent implements OnInit {
     const hint =
       e.status === 0 ? 'Cannot reach the server. Check apiUrl and CORS on the backend.' :
         e.status === 401 ? 'Not logged in or token expired. Log in again.' :
+          e.status === 403 ? 'This account does not have permission for this task action. Log in with the account that owns the task or use the admin dashboard.' :
           e.status === 404 ? 'Endpoint not found. Check the API URL and route.' :
             e.status === 400 ? 'The server rejected the data.' :
               e.status >= 500 ? 'Server error. Check the backend logs.' : '';

@@ -9,6 +9,7 @@ export interface AdminUser {
     email: string;
     role: 'admin' | 'user';
     isActive: boolean;
+    gender?: string;
     age?: number;
     createdAt: string;
     updatedAt?: string;
@@ -76,6 +77,7 @@ export class AdminService {
         name: string;
         email: string;
         password: string;
+        gender: string;
         age?: number;
     }): Observable<UserResponse> {
         return this.http.post<UserResponse>(this.apiUrl, data);
